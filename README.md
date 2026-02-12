@@ -56,6 +56,15 @@ This project simulates an airplane seating layout and allows easy seat managemen
 - Automatic Seat Assignment: Click "Assign First Available Seat".
 - Chatbot: Ask general questions about your reservation or seating.
 
+## Environment Setup (Required for AI Chatbot)
+
+This project integrates OpenAI for the `/chatbot` endpoint.
+
+To enable the AI feature:
+
+1. Create a `.env` file in the project root.
+2. Add your OpenAI API key
+
 ## Rate Limiting
 
 To prevent abuse and excessive usage, rate limiting has been implemented using **Flask-Limiter**.

@@ -1,10 +1,14 @@
-from flask import Flask, request, jsonify, render_template
+from dotenv import load_dotenv
+load_dotenv()
+
+from flask import Flask, request, render_template
 from seat_manager import SeatManager
 from models import db, init_db
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 from flask_limiter.errors import RateLimitExceeded
 from utils.decorators import api_response
+from services.ai_service import ask_chatbot
 
 app = Flask(__name__)
 
@@ -71,63 +75,84 @@ def assign_specific():
 def chatbot():
     data = request.get_json()
     question = data.get("question", "").lower()
-
-    if not question:
-        return {
-            "answer": "Please select a question.",
-            "followups": []
-        }
-
-    if "total seats" in question or "how many seats" in question:
-        count = seat_manager.count_available_seats()
-        return {
-            "answer": f"There are {count} seats available.",
-            "followups": [
-                "How many window seats?",
-                "How many aisle seats?",
-                "How many middle seats?"
-            ]
-        }
-
-    if "window" in question:
-        count = seat_manager.count_available_by_type("Window")
-        return {
-            "answer": f"There are {count} window seats available.",
-            "followups": [
-                "How many aisle seats?",
-                "How many total seats?"
-            ]
-        }
-
-    if "aisle" in question:
-        count = seat_manager.count_available_by_type("Aisle")
-        return {
-            "answer": f"There are {count} aisle seats available.",
-            "followups": [
-                "How many window seats?",
-                "How many total seats?"
-            ]
-        }
-
-    if "middle" in question:
-        count = seat_manager.count_available_by_type("Middle")
-        return {
-            "answer": f"There are {count} middle seats available.",
-            "followups": [
-                "How many window seats?",
-                "How many total seats?"
-            ]
-        }
-
-    return {
-        "answer": "How can I assist you?",
-        "followups": [
-            "How many total seats?",
-            "How many window seats?",
-            "How many aisle seats?",
-            "How many middle seats?"
-        ]
+    
+    context_data = {
+        "total_available": seat_manager.count_available_seats(),
+        "window": seat_manager.count_available_by_type("Window"),
+        "aisle": seat_manager.count_available_by_type("Aisle"),
+        "middle": seat_manager.count_available_by_type("Middle")
     }
+    
+    answer = ask_chatbot(question, context_data)
+    
+    print(answer)
+    
+    return {
+        "answer": answer,
+        "followups": []
+    }
+
+    # return {
+    #     "answer": answer,
+    #     "followups": []
+    # }
+
+    # if not question:
+    #     return {
+    #         "answer": "Please select a question.",
+    #         "followups": []
+    #     }
+
+    # if "total seats" in question or "how many seats" in question:
+    #     count = seat_manager.count_available_seats()
+    #     return {
+    #         "answer": f"There are {count} seats available.",
+    #         "followups": [
+    #             "How many window seats?",
+    #             "How many aisle seats?",
+    #             "How many middle seats?"
+    #         ]
+    #     }
+
+    # if "window" in question:
+    #     count = seat_manager.count_available_by_type("Window")
+    #     return {
+    #         "answer": f"There are {count} window seats available.",
+    #         "followups": [
+    #             "How many aisle seats?",
+    #             "How many total seats?"
+    #         ]
+    #     }
+
+    # if "aisle" in question:
+    #     count = seat_manager.count_available_by_type("Aisle")
+    #     return {
+    #         "answer": f"There are {count} aisle seats available.",
+    #         "followups": [
+    #             "How many window seats?",
+    #             "How many total seats?"
+    #         ]
+    #     }
+
+    # if "middle" in question:
+    #     count = seat_manager.count_available_by_type("Middle")
+    #     return {
+    #         "answer": f"There are {count} middle seats available.",
+    #         "followups": [
+    #             "How many window seats?",
+    #             "How many total seats?"
+    #         ]
+    #     }
+
+    # return {
+    #     "answer": "How can I assist you?",
+    #     "followups": [
+    #         "How many total seats?",
+    #         "How many window seats?",
+    #         "How many aisle seats?",
+    #         "How many middle seats?"
+    #     ]
+    # }
 
 @app.route("/filter/<seat_type>")
 def filter_seats(seat_type):

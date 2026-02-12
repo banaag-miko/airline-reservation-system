@@ -52,7 +52,10 @@ function switchTab(tab, event) {
 
     const container = document.getElementById("chatContainer");
     if (!container.hasChildNodes()) {
-      handleQuestion("Start");
+      addMessage(
+        "Hello! I'm your airline assistant. How can I help you today?",
+        true,
+      );
     }
   }
 }
@@ -162,37 +165,53 @@ function addMessage(text, isBot = true) {
   container.scrollTop = container.scrollHeight;
 }
 
-function showOptions(options) {
-  const optionsDiv = document.getElementById("chatOptions");
-  optionsDiv.innerHTML = "";
-  options.forEach((option) => {
-    const btn = document.createElement("button");
-    btn.innerText = option;
-    btn.className = "followup-btn";
-    btn.onclick = () => handleQuestion(option);
-    optionsDiv.appendChild(btn);
-  });
-}
+// function showOptions(options) {
+//   const optionsDiv = document.getElementById("chatOptions");
+//   optionsDiv.innerHTML = "";
+//   options.forEach((option) => {
+//     const btn = document.createElement("button");
+//     btn.innerText = option;
+//     btn.className = "followup-btn";
+//     btn.onclick = () => handleQuestion(option);
+//     optionsDiv.appendChild(btn);
+//   });
+// }
 
 async function handleQuestion(question) {
   addMessage(question, false);
-  const response = await fetch("/chatbot", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ question }),
-  });
-  const data = await response.json();
-  if (!response.ok) {
-    addMessage(data.error.message || "An error occurred.", true);
-    showToast(data.error.message || "An error occurred.", "error");
-    return;
+  const loader = document.getElementById("loader");
+  loader.style.display = "block";
+  try {
+    const response = await fetch("/chatbot", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question }),
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      addMessage(data.error.message || "An error occurred.", true);
+      showToast(data.error.message || "An error occurred.", "error");
+      return;
+    }
+    setTimeout(() => {
+      addMessage(data.data.answer, true);
+      // showOptions(data.data.followups || []);
+    }, 400);
+  } finally {
+    loader.style.display = "none";
   }
-  setTimeout(() => {
-    addMessage(data.data.answer, true);
-    showOptions(data.data.followups || []);
-  }, 400);
 }
 
 switchTab("specific", {
   currentTarget: document.querySelector(".tab-btn.active"),
 });
+
+async function sendMessage() {
+  const input = document.getElementById("chatInput");
+  const question = input.value.trim();
+
+  if (!question) return;
+
+  input.value = "";
+  await handleQuestion(question);
+}

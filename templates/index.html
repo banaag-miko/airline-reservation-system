@@ -92,9 +92,20 @@
           <div id="messageBox" class="message-box"></div>
 
           <div class="chat-bot-container" id="chat_wrapper">
-            <h2>Customer Service Chatbot 🤖</h2>
-            <div id="chatContainer" class="chat-container"></div>
+            <h2>Customer Service Chatbot</h2>
+            <div class="chat-area">
+                <div id="chatContainer" class="chat-container"></div>
+                <div id="loader" style="display:none;">Chatbot is typing...</div>
+            </div>
             <div id="chatOptions" class="chat-options"></div>
+            <div class="chat-input-wrapper">
+              <input
+                type="text"
+                id="chatInput"
+                placeholder="Type your question here..."
+              />
+              <button onclick="sendMessage()" class="btn primary">Send</button>
+            </div>
           </div>
         </section>
       </main>
