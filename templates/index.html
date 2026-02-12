@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Airline Reservation</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>Airline Reservation System</h1>
+      </header>
+
+      <main>
+        <section id="seating" class="seating-section">
+          <h2>Flight Seating Chart</h2>
+          {% for row in seating %}
+          <div class="seat-row">
+            {% for seat in row %}
+            <span
+              class="seat {{ 'occupied' if seat.occupied else 'available' }}"
+              data-seat="{{ seat.seat_id }}"
+              data-passenger="{{ seat.passenger if seat.passenger else '' }}"
+              onclick="selectSeat(this)"
+            >
+              {{ seat.seat_id }}
+            </span>
+            {% if loop.index == 3 %}
+            <span class="aisle"></span>
+            {% endif %} {% endfor %}
+          </div>
+          {% endfor %}
+        </section>
+
+        <section class="form-section">
+          <h2>Make a Reservation</h2>
+
+          <div class="tabs">
+            <button
+              class="tab-btn active"
+              onclick="switchTab('specific', event)"
+            >
+              Specific Seat
+            </button>
+            <button class="tab-btn" onclick="switchTab('auto', event)">
+              Auto-Assign
+            </button>
+            <button class="tab-btn" onclick="switchTab('chat', event)">
+              Ask AI
+            </button>
+          </div>
+
+          <div class="form-controls">
+            <div id="nameInputWrapper">
+              <input
+                type="text"
+                id="passengerName"
+                placeholder="Passenger Name"
+              />
+            </div>
+
+            <div id="seatInputWrapper">
+              <input
+                type="text"
+                id="selectedSeat"
+                placeholder="Seat ID (click or type) e.g., 1A, 5F"
+              />
+            </div>
+
+            <div class="buttons">
+              <button
+                onclick="assignSeat()"
+                class="btn primary"
+                id="reserveBtn"
+              >
+                Reserve
+              </button>
+              <button
+                onclick="assignFirst()"
+                class="btn secondary"
+                id="assignBtn"
+              >
+                Assign First Available
+              </button>
+            </div>
+          </div>
+
+          <div id="messageBox" class="message-box"></div>
+
+          <div class="chat-bot-container" id="chat_wrapper">
+            <h2>Customer Service Chatbot 🤖</h2>
+            <div id="chatContainer" class="chat-container"></div>
+            <div id="chatOptions" class="chat-options"></div>
+          </div>
+        </section>
+      </main>
+      <div id="toast" class="toast"></div>
+    </div>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  </body>
+</html>
